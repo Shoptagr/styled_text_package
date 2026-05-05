@@ -1,4 +1,5 @@
 import 'dart:collection';
+import 'dart:convert';
 import 'package:styled_text/src/parsers/mini_dom.dart';
 import 'package:styled_text/src/parsers/text_parser.dart';
 import 'package:styled_text/src/tags/styled_text_tag_base.dart';
@@ -27,7 +28,7 @@ class StyledTextParserSync extends StyledTextParser {
       }
     }
 
-    for (final e in parseEvents(text)) {
+    for (final e in _parseXml(text)) {
       if (e is XmlTextEvent) {
         node.children.add(StyledTextNode(text: e.value));
       } else if (e is XmlCDATAEvent) {
@@ -56,5 +57,15 @@ class StyledTextParserSync extends StyledTextParser {
     }
 
     onParsed(node, false);
+  }
+
+  Iterable<XmlEvent> _parseXml(final String text) {
+    try {
+      return parseEvents(text).toList();
+    } catch (e) {
+      return parseEvents(
+        const HtmlEscape().convert(text),
+      );
+    }
   }
 }
